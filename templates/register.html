@@ -1,0 +1,26 @@
+{{define "title"}}Daftar | GOS Music Studio{{end}}
+
+{{define "content"}}
+<div class="row gy-5 gx-md-5">
+<div class="col-md-5">
+  <h1>Daftar</h1>
+  {{with .Data.Error}}<p class="alert alert-danger">{{.}}</p>{{end}}
+  <form method="post" action="/register" class="my-4">
+    <label class="form-label w-100 mb-3">Nama
+      <input class="form-control" type="text" name="name" value="{{.Data.Name}}" required maxlength="100" autocomplete="name">
+    </label>
+    <label class="form-label w-100 mb-3">Email
+      <input class="form-control" type="email" name="email" value="{{.Data.Email}}" required maxlength="150" autocomplete="email">
+    </label>
+    <label class="form-label w-100 mb-3">Password <span class="text-secondary">(8 sampai 72 karakter)</span>
+      <input class="form-control" type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn btn-primary">Daftar</button>
+  </form>
+  <p>Sudah punya akun? <a href="/login">Masuk</a></p>
+</div>
+<div class="col-md-7 d-none d-md-block">
+  <img class="img-fluid rounded" src="/static/img/ruang-1.jpg" alt="" width="1200" height="800">
+</div>
+</div>
+{{end}}

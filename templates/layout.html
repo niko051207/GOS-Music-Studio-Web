@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{block "title" .}}GOS Music Studio{{end}}</title>
+  <link rel="stylesheet" href="/static/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable p-2" href="#isi">Langsung ke isi</a>
+
+  <!-- navbar-expand: menu selalu terbuka, jadi tidak butuh JavaScript di layar HP. -->
+  <header class="navbar navbar-expand bg-primary">
+    <nav class="container flex-wrap" aria-label="Menu utama">
+      <a class="navbar-brand text-white" href="/">GOS Music Studio</a>
+      <div class="navbar-nav align-items-center">
+        <a class="nav-link text-white" href="/"{{if eq .Path "/"}} aria-current="page"{{end}}>Ruangan</a>
+        {{if .User}}
+          {{if eq .User.Role "admin"}}
+          <a class="nav-link text-white" href="/admin/rooms"{{if eq .Path "/admin/rooms"}} aria-current="page"{{end}}>Dashboard</a>
+          {{else}}
+          <a class="nav-link text-white" href="/dashboard"{{if eq .Path "/dashboard"}} aria-current="page"{{end}}>Booking saya</a>
+          {{end}}
+          <form method="post" action="/logout">
+            <button type="submit" class="nav-link text-white">Keluar</button>
+          </form>
+        {{else}}
+          <a class="nav-link text-white" href="/login"{{if eq .Path "/login"}} aria-current="page"{{end}}>Masuk</a>
+          <a class="btn btn-light ms-2" href="/register">Daftar</a>
+        {{end}}
+      </div>
+    </nav>
+  </header>
+
+  {{block "hero" .}}{{end}}
+
+  <main class="container py-5" id="isi">
+    {{template "content" .}}
+  </main>
+
+  <footer class="mt-auto py-4 text-bg-dark">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+      <span class="navbar-brand">GOS Music Studio</span>
+      <span>Buka 09.00 sampai 22.00 WIB, tutup di hari libur nasional</span>
+      <span>gosstudio@gmail.com</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+/* Tampilan dasar dari bootstrap.min.css. File ini hanya berisi yang khas GOS:
+   warna cherry, font judul, hero, serta pilihan tanggal dan jam. */
+
+/* Font judul, disimpan lokal karena CSP hanya mengizinkan file dari server sendiri. */
+@font-face {
+  font-family: Bevan;
+  src: url("/static/fonts/bevan.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Warna. Variabel --bs-* milik Bootstrap, jadi bg-primary, text-primary, dan link ikut cherry. */
+:root {
+  --cherry: #8c1c24;
+  --cherry-dark: #6d131a;
+  --grey: #5f5856;
+  --brown: #8a5a2b;
+  --bs-primary-rgb: 140, 28, 36;
+  --bs-secondary-rgb: 95, 88, 86;
+  --bs-link-color-rgb: 140, 28, 36;
+  --bs-link-hover-color-rgb: 109, 19, 26;
+}
+.btn-primary {
+  --bs-btn-bg: var(--cherry);
+  --bs-btn-border-color: var(--cherry);
+  --bs-btn-hover-bg: var(--cherry-dark);
+  --bs-btn-hover-border-color: var(--cherry-dark);
+  --bs-btn-active-bg: var(--cherry-dark);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--cherry);
+  --bs-btn-border-color: var(--cherry);
+  --bs-btn-hover-bg: var(--cherry);
+  --bs-btn-hover-border-color: var(--cherry);
+  --bs-btn-active-bg: var(--cherry-dark);
+}
+.form-check-input:checked { background-color: var(--cherry); border-color: var(--cherry); }
+/* !important: garis fokus bawaan Bootstrap berwarna biru. */
+:focus-visible { outline: 3px solid var(--cherry) !important; outline-offset: 2px; box-shadow: none !important; }
+.navbar :focus-visible { outline-color: #fff !important; }
+.form-control:focus, .form-select:focus { border-color: var(--cherry); box-shadow: none; }
+.nav-link[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+
+/* Font judul */
+h1, .navbar-brand, .room-name { font-family: Bevan, Rockwell, Georgia, serif; font-weight: 400; }
+.room-name { font-size: 1.4rem; } /* lebih kecil dari judul bagian (h2) */
+
+/* Pembuka beranda: teks di kiri, foto di kanan */
+.hero { position: relative; color: #fff; background: var(--cherry); }
+.hero .container { padding-top: 56px; padding-bottom: 72px; }
+.hero .container > div { width: 44%; }
+.hero img { position: absolute; top: 0; right: 0; width: 50%; height: 100%; object-fit: cover; }
+
+/* Ruangan */
+.no-photo { display: grid; aspect-ratio: 3 / 2; place-items: center; color: var(--grey); background: #f5f1f0; }
+.comment { white-space: pre-line; } /* baris baru di komentar tetap tampil */
+.map { height: 340px; }
+
+/* Pilihan tanggal dan jam */
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.hours { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.days > *, .hours > * {
+  display: grid;
+  min-height: 44px;
+  padding: 8px 4px;
+  place-items: center;
+  color: inherit;
+  border: 1px solid #8f8280;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.days a:hover, .hours a:hover { border-color: var(--cherry); }
+.days [aria-current], .hours .picked { color: #fff; background: var(--cherry); }
+.days .closed, .hours .taken { color: #fff; background: var(--grey); cursor: not-allowed; }
+.other-date { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 12px; }
+.other-date p { flex-basis: 100%; margin: 0; color: var(--brown); font-weight: 600; }
+/* Coklat: tanggal terpilih tidak ada di kotak atas, atau di luar 90 hari. */
+.other-date.chosen input, .other-date input:out-of-range { border-color: var(--brown); box-shadow: 0 0 0 2px var(--brown); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid #8f8280; }
+.legend i.picked { background: var(--cherry); }
+.legend i.taken { background: var(--grey); }
+
+/* Layar HP dan tablet kecil, batasnya sama dengan "md" di Bootstrap */
+@media (max-width: 767px) {
+  .hero .container { padding-top: 24px; padding-bottom: 36px; }
+  .hero .container > div { width: auto; }
+  .hero img { position: static; width: 100%; height: 240px; }
+  .days { grid-template-columns: repeat(14, 84px); padding: 4px 4px 12px; overflow-x: auto; }
+}

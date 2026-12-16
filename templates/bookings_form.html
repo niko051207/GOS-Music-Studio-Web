@@ -1,0 +1,87 @@
+{{define "title"}}{{if .Data.BookingID}}Ubah jadwal{{else}}Booking{{end}} {{.Data.Room.Name}} | GOS Music Studio{{end}}
+
+{{define "content"}}
+{{with .Data}}
+<p>{{if .BookingID}}<a href="/dashboard">&larr; Booking saya</a>{{else}}<a href="/rooms/{{.Room.ID}}">&larr; {{.Room.Name}}</a>{{end}}</p>
+<h1>{{if .BookingID}}Ubah jadwal{{else}}Booking{{end}} {{.Room.Name}}</h1>
+<p class="text-secondary">{{rupiah .Room.PricePerHour}} per jam. Buka 09.00 sampai 22.00 WIB, tutup di hari libur nasional.</p>
+{{with .Error}}<p class="alert alert-danger" role="alert">{{.}}</p>{{end}}
+
+{{if not .Locked}}
+<div class="row gy-5 gx-md-5" id="jadwal">
+  <div class="col-lg-8">
+    <h2>Tanggal</h2>
+    <div class="days">
+      {{range .Days}}
+      {{if .Holiday}}<span class="closed" title="{{.Holiday}}">
+        <span>{{.Label}}</span><strong>{{.Short}}</strong><small>Tutup</small>
+      </span>
+      {{else}}<a href="{{.URL}}"{{if .Picked}} aria-current="date"{{end}}>
+        <span>{{.Label}}</span><strong>{{.Short}}</strong>
+      </a>{{end}}
+      {{end}}
+    </div>
+    <form method="get" class="other-date{{if .OffList}} chosen{{end}}"{{if .BookingID}} action="/bookings/{{.BookingID}}/edit"{{else}} action="/bookings/new"{{end}}>
+      {{if not .BookingID}}<input type="hidden" name="room" value="{{.Room.ID}}">{{end}}
+      <label>Tanggal lain <span class="text-secondary">(maksimal 90 hari)</span>
+        <input class="form-control" type="date" name="date" value="{{.Date}}" min="{{.MinDate}}" max="{{.MaxDate}}" required>
+      </label>
+      <button type="submit" class="btn btn-outline-primary">Lihat tanggal</button>
+      {{if .OffList}}<p>Tanggal dipilih: {{.DateText}}</p>{{end}}
+    </form>
+
+    <h2 id="jam" class="mt-4">Jam, {{.DateText}}</h2>
+    {{if .Holiday}}
+    <p class="alert alert-danger">Studio tutup, libur nasional {{.Holiday}}. Pilih tanggal lain.</p>
+    {{else}}
+    <p class="text-secondary">Tekan jam untuk memilih, tekan lagi untuk membatalkan. Jam harus berurutan.</p>
+    <div class="hours">
+      {{range .Hours}}
+      {{if .Taken}}<span class="taken"><span class="visually-hidden">Tidak tersedia </span>{{jam .Hour}}</span>
+      {{else}}<a href="{{.URL}}"{{if .Picked}} class="picked"{{end}}>{{if .Picked}}<span class="visually-hidden">Dipilih </span>{{end}}{{jam .Hour}}</a>{{end}}
+      {{end}}
+    </div>
+    <p class="legend text-secondary mt-3"><span><i></i> Kosong</span> <span><i class="picked"></i> Pilihan Anda</span> <span><i class="taken"></i> Tidak tersedia</span></p>
+    {{end}}
+  </div>
+
+  <aside class="col-lg-4">
+    <div class="card">
+    <div class="card-body">
+    <h2>Ringkasan</h2>
+    {{if .Duration}}
+    <dl>
+      <div><dt>Ruangan</dt><dd>{{.Room.Name}}</dd></div>
+      <div><dt>Tanggal</dt><dd>{{.DateText}}</dd></div>
+      <div><dt>Jam</dt><dd>{{jam .StartHour}} sampai {{jam .EndHour}}</dd></div>
+      <div><dt>{{.Duration}} jam &times; {{rupiah .Room.PricePerHour}}</dt><dd class="fs-4">{{rupiah .Total}}</dd></div>
+    </dl>
+    <form method="post" action="{{if .BookingID}}/bookings/{{.BookingID}}{{else}}/bookings{{end}}">
+      {{if not .BookingID}}<input type="hidden" name="room_id" value="{{.Room.ID}}">{{end}}
+      <input type="hidden" name="date" value="{{.Date}}">
+      <input type="hidden" name="start_hour" value="{{.StartHour}}">
+      <input type="hidden" name="end_hour" value="{{.EndHour}}">
+      <button type="submit" class="btn btn-primary w-100">{{if not .BookingID}}Ajukan booking{{else if .Pending}}Simpan jadwal{{else}}Ajukan perubahan{{end}}</button>
+    </form>
+    <p class="text-secondary mt-3 mb-0">{{if and .BookingID (not .Pending)}}Jadwal lama tetap berlaku sampai admin menyetujui perubahan.{{else}}Booking berlaku setelah disetujui admin.{{end}}</p>
+    {{else if .Gap}}
+    <p class="alert alert-danger" role="status">{{.Gap}}</p>
+    {{else}}
+    <p>Belum ada jam yang dipilih.</p>
+    {{end}}
+    </div>
+    </div>
+  </aside>
+</div>
+
+{{if .BookingID}}
+<details class="mt-4">
+  <summary class="text-primary">Batalkan booking</summary>
+  <form method="post" action="/bookings/{{.BookingID}}/cancel">
+    <button type="submit" class="btn btn-outline-danger">{{if .Pending}}Ya, batalkan booking{{else}}Ya, ajukan pembatalan{{end}}</button>
+  </form>
+</details>
+{{end}}
+{{end}}
+{{end}}
+{{end}}

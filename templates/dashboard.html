@@ -1,0 +1,95 @@
+{{define "title"}}Booking saya | GOS Music Studio{{end}}
+
+{{define "content"}}
+{{with .Data.Notice}}<p class="alert alert-success" role="status">{{.}}</p>{{end}}
+{{with .Data.Error}}<p class="alert alert-danger" role="alert">{{.}}</p>{{end}}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="text-break">{{with .User}}Halo, {{.Name}}{{else}}Booking saya{{end}}</h1>
+  <a class="btn btn-primary" href="/#ruangan">Booking baru</a>
+</div>
+
+<h2>Booking mendatang</h2>
+{{range .Data.Upcoming}}
+{{/* Kuning: menunggu admin. Merah: permintaan ditolak. Hijau: disetujui. */}}
+{{$color := "success"}}
+{{if or (eq .Status "pending") .Waiting}}{{$color = "warning"}}{{else if .Request}}{{$color = "danger"}}{{end}}
+<article class="card mb-3 border-{{$color}}">
+  <div class="card-body row g-3 align-items-center">
+    <div class="col-md-6">
+      <h3 class="room-name text-break">{{.RoomName}}</h3>
+      <p class="mb-1">{{.When}}</p>
+      <p class="mb-1"><span class="badge fs-6 text-wrap text-start text-bg-{{$color}}">{{.Approval}}</span></p>
+      {{with .Weather}}<p class="mb-0 text-secondary">Perkiraan cuaca (Open-Meteo): {{.Description}}, maksimal {{.TempMax}}&deg;C, peluang hujan {{.RainChance}}%</p>{{end}}
+    </div>
+    <span class="col-md-2 fs-5 fw-bold">{{rupiah .TotalPrice}}</span>
+    <div class="col-md-4 d-flex flex-wrap gap-3 align-items-center justify-content-md-end">
+      {{if .CanChange}}
+      <a class="btn btn-outline-primary" href="/bookings/{{.ID}}/edit">Ubah jadwal</a>
+      <details>
+        <summary class="text-primary">Batalkan</summary>
+        <form method="post" action="/bookings/{{.ID}}/cancel">
+          <button type="submit" class="btn btn-outline-danger">{{if eq .Status "pending"}}Ya, batalkan booking{{else}}Ya, ajukan pembatalan{{end}}</button>
+        </form>
+      </details>
+      {{else if not .Waiting}}<span class="badge text-bg-primary">Sedang berlangsung</span>{{end}}
+    </div>
+  </div>
+</article>
+{{else}}
+<p>Belum ada booking mendatang. Klik tombol Booking baru untuk mulai.</p>
+{{end}}
+
+<h2 class="mt-5">Riwayat</h2>
+{{range .Data.History}}
+{{/* Hijau: selesai. Abu-abu: dibatalkan. Merah: ditolak atau tidak sempat disetujui. */}}
+{{$color := "danger"}}
+{{if eq .Status "booked"}}{{$color = "success"}}{{else if eq .Status "cancelled"}}{{$color = "secondary"}}{{end}}
+<article class="card mb-3 border-{{$color}}">
+  <div class="card-body row g-3 align-items-center">
+    <div class="col-md-6">
+      <h3 class="room-name text-break">{{.RoomName}}</h3>
+      <p class="mb-1">{{.When}}</p>
+      {{if .Review}}
+      <p class="mb-1 fw-semibold">Ulasan Anda: {{.Review.Rating}}/5</p>
+      {{with .Review.Comment}}<p class="comment text-break">{{.}}</p>{{end}}
+      <details{{if .Draft}} open{{end}}>
+        <summary class="text-primary">Ubah atau hapus ulasan</summary>
+        <form method="post" action="/reviews/{{.Review.ID}}" class="my-3">
+          {{template "reviewFields" .Form}}
+          <button type="submit" class="btn btn-primary">Simpan ulasan</button>
+        </form>
+        <form method="post" action="/reviews/{{.Review.ID}}/delete">
+          <button type="submit" class="btn btn-outline-danger">Hapus ulasan</button>
+        </form>
+      </details>
+      {{else if .CanReview}}
+      <details{{if .Draft}} open{{end}}>
+        <summary class="text-primary">Tulis ulasan</summary>
+        <form method="post" action="/bookings/{{.ID}}/review" class="my-3">
+          {{template "reviewFields" .Form}}
+          <button type="submit" class="btn btn-primary">Kirim ulasan</button>
+        </form>
+      </details>
+      {{end}}
+    </div>
+    <span class="col-md-2 fs-5 fw-bold">{{rupiah .TotalPrice}}</span>
+    <div class="col-md-4 text-md-end"><span class="badge fs-6 text-bg-{{$color}}">{{.StatusText}}</span></div>
+  </div>
+</article>
+{{else}}
+<p class="text-secondary">Belum ada riwayat.</p>
+{{end}}
+{{end}}
+
+{{define "reviewFields"}}
+<label class="form-label w-100 mb-3">Rating
+  <select class="form-select" name="rating" required>
+    <option value="">Pilih rating</option>
+    {{$rating := .Rating}}
+    {{range .Ratings}}<option value="{{.}}"{{if eq . $rating}} selected{{end}}>{{.}}</option>{{end}}
+  </select>
+</label>
+<label class="form-label w-100 mb-3">Komentar <span class="text-secondary">(opsional, maksimal 500 karakter)</span>
+  <textarea class="form-control" name="comment" rows="3" maxlength="500">{{.Comment}}</textarea>
+</label>
+{{end}}

@@ -1,0 +1,65 @@
+{{define "hero"}}
+<section class="hero">
+  <div class="container">
+    <div>
+      <h1>Sewa ruang latihan dan rekaman per jam</h1>
+      <p>Buka 09.00 sampai 22.00 WIB, tutup di hari libur nasional.</p>
+      {{with .Data}}{{with .Address}}<p>{{.}}</p>{{end}}{{end}}
+      <a class="btn btn-light mt-3" href="#ruangan">Lihat jam kosong</a>
+    </div>
+  </div>
+  <img src="/static/img/beranda.jpg" alt="" width="1400" height="1100">
+</section>
+{{end}}
+
+{{define "content"}}
+{{$isAdmin := and .User (eq .User.Role "admin")}}
+{{with .Data}}
+<h2 id="ruangan">Ruangan</h2>
+<ul class="list-unstyled">
+  {{range .Rooms}}
+  {{$room := .}}
+  <li class="row g-4 align-items-center py-4 border-bottom">
+    <a class="col-md-4 col-lg-3" href="/rooms/{{.ID}}" tabindex="-1" aria-hidden="true">{{with roomPhoto .ID}}<img class="img-fluid rounded" src="{{.}}" alt="" width="1200" height="800" loading="lazy">{{else}}<div class="no-photo">Belum ada foto</div>{{end}}</a>
+    <div class="col-md-8 col-lg-6">
+      <h3 class="room-name"><a class="text-reset text-decoration-none" href="/rooms/{{.ID}}">{{.Name}}</a></h3>
+      <p class="mb-1 text-break">{{.Description}}</p>
+      {{if .Equipment}}<p class="text-secondary">{{range $i, $e := .Equipment}}{{if $i}}, {{end}}{{$e.Name}}{{if gt $e.Quantity 1}} ({{$e.Quantity}}){{end}}{{end}}</p>{{end}}
+      {{if $.Data.Holiday}}
+      <p class="fw-semibold">Tutup {{$.Data.FreeText}}, libur {{$.Data.Holiday}}</p>
+      {{else}}{{with index $.Data.Free .ID}}
+      <p class="fw-semibold mb-2">Kosong {{$.Data.FreeText}}, {{len .}} jam</p>
+      {{if not $isAdmin}}
+      <div class="d-flex flex-wrap gap-2">
+        {{range $i, $h := .}}{{if lt $i 5}}<a class="btn btn-outline-dark" href="/bookings/new?room={{$room.ID}}&amp;date={{$.Data.FreeDate}}&amp;start={{$h}}&amp;end={{add $h 1}}#jadwal" aria-label="{{$room.Name}} jam {{jam $h}}">{{jam $h}}</a>{{end}}{{end}}
+        {{if gt (len .) 5}}<a class="btn text-primary" href="/bookings/new?room={{$room.ID}}&amp;date={{$.Data.FreeDate}}#jadwal" aria-label="Semua jam {{$room.Name}}">Semua jam</a>{{end}}
+      </div>
+      {{end}}
+      {{else}}
+      <p class="fw-semibold">Penuh {{$.Data.FreeText}}</p>
+      {{end}}{{end}}
+    </div>
+    <div class="col-lg-3 text-lg-end">
+      <p class="fs-5 fw-bold">{{rupiah .PricePerHour}} <span class="fs-6 fw-normal text-secondary">per jam</span></p>
+      {{if not $isAdmin}}<a class="btn btn-primary" href="/bookings/new?room={{.ID}}" aria-label="Booking {{.Name}}">Booking</a>{{end}}
+    </div>
+  </li>
+  {{else}}
+  <li>Belum ada ruangan.</li>
+  {{end}}
+</ul>
+
+<h2 class="mt-5 mb-3">Cara booking</h2>
+<ol class="list-group list-group-numbered">
+  <li class="list-group-item"><strong>Pilih ruangan.</strong> Lihat alat dan jam yang masih kosong.</li>
+  <li class="list-group-item"><strong>Pilih tanggal dan jam.</strong> Total harga langsung terlihat.</li>
+  <li class="list-group-item"><strong>Tunggu persetujuan admin.</strong> Statusnya tampil di Booking saya.</li>
+</ol>
+
+{{if .MapURL}}
+<h2 class="mt-5">Lokasi studio</h2>
+{{with .Address}}<p>{{.}}</p>{{end}}
+<iframe class="map w-100 rounded" src="{{.MapURL}}" title="Peta lokasi studio" loading="lazy"></iframe>
+{{end}}
+{{end}}
+{{end}}

@@ -1,0 +1,66 @@
+{{define "title"}}{{if .Data.Room}}Ubah{{else}}Tambah{{end}} ruangan | GOS Music Studio{{end}}
+
+{{define "content"}}
+{{with .Data}}
+<div class="row">
+<div class="col-lg-8">
+<p><a href="/admin/rooms">&larr; Semua ruangan</a></p>
+<h1 class="mb-4">{{if .Room}}Ubah ruangan{{else}}Tambah ruangan{{end}}</h1>
+{{if .Saved}}<p class="alert alert-success">Perubahan disimpan.</p>{{end}}
+{{with .Error}}<p class="alert alert-danger">{{.}}</p>{{end}}
+
+<form method="post" action="{{.Action}}">
+  <label class="form-label w-100 mb-3">Nama
+    <input class="form-control" type="text" name="name" value="{{.Name}}" required maxlength="100">
+  </label>
+  <label class="form-label w-100 mb-3">Deskripsi
+    <textarea class="form-control" name="description" rows="4" maxlength="2000">{{.Description}}</textarea>
+  </label>
+  <label class="form-label w-100 mb-3">Harga per jam (Rp)
+    <input class="form-control" type="number" name="price_per_hour" value="{{.Price}}" required min="1" max="100000000">
+  </label>
+  <label class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" name="is_active" {{if .IsActive}}checked{{end}}>
+    Aktif (tampil di daftar customer)
+  </label>
+  <button type="submit" class="btn btn-primary">Simpan ruangan</button>
+</form>
+
+{{with .Room}}
+<h2 id="alat" class="mt-5">Alat</h2>
+{{with $.Data.EquipError}}<p class="alert alert-danger">{{.}}</p>{{end}}
+
+{{range .Equipment}}
+<div class="d-flex gap-2 align-items-end py-3 border-bottom">
+  <form method="post" action="/admin/rooms/{{$.Data.Room.ID}}/equipment/{{.ID}}" class="row g-2 align-items-end flex-grow-1">
+    <label class="col-sm">Nama alat
+      <input class="form-control" type="text" name="name" value="{{.Name}}" required maxlength="100">
+    </label>
+    <label class="col-sm-3">Jumlah
+      <input class="form-control" type="number" name="quantity" value="{{.Quantity}}" required min="1" max="1000">
+    </label>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Simpan</button></div>
+  </form>
+  <form method="post" action="/admin/rooms/{{$.Data.Room.ID}}/equipment/{{.ID}}/delete">
+    <button type="submit" class="btn btn-outline-danger">Hapus</button>
+  </form>
+</div>
+{{else}}
+<p class="text-secondary">Belum ada alat.</p>
+{{end}}
+
+<h3 class="h5 mt-4">Tambah alat</h3>
+<form method="post" action="/admin/rooms/{{.ID}}/equipment" class="row g-2 align-items-end">
+  <label class="col-sm">Nama alat
+    <input class="form-control" type="text" name="name" value="{{$.Data.EquipName}}" required maxlength="100">
+  </label>
+  <label class="col-sm-3">Jumlah
+    <input class="form-control" type="number" name="quantity" value="{{$.Data.EquipQty}}" required min="1" max="1000">
+  </label>
+  <div class="col-auto"><button type="submit" class="btn btn-primary">Tambah alat</button></div>
+</form>
+{{end}}
+</div>
+</div>
+{{end}}
+{{end}}

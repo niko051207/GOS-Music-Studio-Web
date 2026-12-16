@@ -1,0 +1,72 @@
+{{define "title"}}Dashboard | GOS Music Studio{{end}}
+
+{{define "content"}}
+{{with .Data}}
+{{with .Notice}}<p class="alert alert-success" role="status">{{.}}</p>{{end}}
+{{with .Error}}<p class="alert alert-danger" role="alert">{{.}}</p>{{end}}
+<h1 class="mb-4">Dashboard</h1>
+
+<h2>Menunggu persetujuan{{with .Requests}} ({{len .}}){{end}}</h2>
+{{range .Requests}}
+{{$slot := .Requested}}
+<article class="card mb-3">
+  <div class="card-body row g-3 align-items-center">
+    <div class="col-md-6">
+      <h3 class="room-name text-break">{{.RoomName}}</h3>
+      {{if eq .Kind "new"}}<p class="mb-1"><span class="badge text-bg-secondary">Booking baru</span> {{$slot}}</p>
+      {{else if eq .Kind "cancel"}}<p class="mb-1"><span class="badge text-bg-secondary">Pembatalan</span> {{$slot}}</p>
+      {{else}}<p class="mb-1"><span class="badge text-bg-secondary">Ubah jadwal</span> {{$slot}}</p><p class="mb-1 text-secondary">Sebelumnya {{.Current}}, {{rupiah .TotalPrice}}</p>{{end}}
+      <p class="mb-0 text-secondary text-break">{{.CustomerName}}, {{.CustomerEmail}}</p>
+    </div>
+    <span class="col-md-2 fs-5 fw-bold">{{if eq .Kind "reschedule"}}{{rupiah .NewTotalPrice}}{{else}}{{rupiah .TotalPrice}}{{end}}</span>
+    <form method="post" action="/admin/bookings/{{.ID}}/approve" class="col-md-4 text-md-end">
+      <input type="hidden" name="kind" value="{{.Kind}}">
+      <input type="hidden" name="date" value="{{$slot.Date.Format "2006-01-02"}}">
+      <input type="hidden" name="start_hour" value="{{$slot.StartHour}}">
+      <input type="hidden" name="end_hour" value="{{$slot.EndHour}}">
+      <button type="submit" class="btn btn-success">Setujui</button>
+      <button type="submit" class="btn btn-outline-danger" formaction="/admin/bookings/{{.ID}}/reject">Tolak</button>
+    </form>
+  </div>
+</article>
+{{else}}
+<p class="text-secondary">Tidak ada permintaan.</p>
+{{end}}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-5 mb-3">
+  <h2>Ruangan</h2>
+  <a class="btn btn-primary" href="/admin/rooms/new">Tambah ruangan</a>
+</div>
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr><th>Nama</th><th>Harga per jam</th><th>Status</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+      {{range .Rooms}}
+      <tr>
+        <td><a href="/rooms/{{.ID}}">{{.Name}}</a></td>
+        <td>{{rupiah .PricePerHour}}</td>
+        <td>{{if .IsActive}}<span class="badge text-bg-success">Aktif</span>{{else}}<span class="badge text-bg-secondary">Nonaktif</span>{{end}}</td>
+        <td>
+          <div class="d-flex flex-wrap column-gap-3 row-gap-2 align-items-center">
+            <a class="btn btn-outline-primary" href="/admin/rooms/{{.ID}}/edit">Ubah</a>
+            <details>
+              <summary class="text-primary">Hapus</summary>
+              <form method="post" action="/admin/rooms/{{.ID}}/delete">
+                <button type="submit" class="btn btn-outline-danger">Ya, hapus {{.Name}}</button>
+              </form>
+            </details>
+          </div>
+        </td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4" class="text-secondary">Belum ada ruangan.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+<p class="text-secondary">Ruangan yang sudah punya booking tidak dihapus, hanya dinonaktifkan.</p>
+{{end}}
+{{end}}
